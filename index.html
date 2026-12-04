@@ -472,6 +472,39 @@ setInterval(() => {
     }
   }
 }, 2000);
+  <video id="laptopCamera" autoplay playsinline muted
+       style="width:100%; border-radius:12px; background:#111;">
+</video>
+
+<p id="cameraStatus">Camera not started</p>
+
+<button onclick="startLaptopCamera()">
+    Start Laptop Camera
+</button>
+
+<script>
+async function startLaptopCamera() {
+    const video = document.getElementById("laptopCamera");
+    const status = document.getElementById("cameraStatus");
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "user",
+                width: { ideal: 640 },
+                height: { ideal: 480 }
+            },
+            audio: false
+        });
+
+        video.srcObject = stream;
+        status.textContent = "Camera connected";
+    } catch (error) {
+        status.textContent = "Camera error: " + error.message;
+        console.error(error);
+    }
+}
+</script>
 
 </script>
 
