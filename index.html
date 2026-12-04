@@ -1,573 +1,477 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicle Safety Monitoring</title>
 
-    <title>Vehicle Monitoring Dashboard</title>
+<style>
+* { box-sizing: border-box; }
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+body {
+  margin: 0;
+  background: #080d13;
+  color: #edf4fb;
+  font-family: Arial, sans-serif;
+}
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #000;
-            color: #00ffea;
-        }
+header {
+  text-align: center;
+  padding: 25px 15px;
+}
 
-        h1 {
-            text-align: center;
-            margin: 25px 0;
-            font-size: 34px;
-        }
+header h1 { margin: 0; }
 
-        .container {
-            width: 90%;
-            max-width: 1400px;
-            margin: auto;
-        }
+.container {
+  width: 92%;
+  max-width: 1000px;
+  margin: auto;
+}
 
-        .card {
-            padding: 22px;
-            margin: 14px 0;
-            border-radius: 12px;
-            background: #111;
-            border: 1px solid #00ffea;
-        }
+.card {
+  background: #111a24;
+  border: 1px solid #263545;
+  border-radius: 14px;
+  padding: 22px;
+  margin: 16px 0;
+}
 
-        h2 {
-            text-align: center;
-            margin-top: 0;
-            margin-bottom: 20px;
-        }
+h2 {
+  margin-top: 0;
+  font-size: 19px;
+}
 
-        /* GPS */
+.main-status {
+  text-align: center;
+  padding: 28px;
+  border-radius: 12px;
+  background: #0c141d;
+}
 
-        #map {
-            width: 100%;
-            height: 400px;
-            border: none;
-            border-radius: 8px;
-        }
+.status-value {
+  font-size: 38px;
+  font-weight: bold;
+  margin: 12px;
+}
 
-        /* Driver status */
+.description {
+  color: #9aabba;
+  font-size: 14px;
+}
 
-        .status-box {
-            text-align: center;
-            padding: 25px;
-            background: #0b0b0b;
-            border-radius: 10px;
-        }
+.normal { color: #29d391; }
+.warning { color: #ffc857; }
+.critical { color: #ff626d; }
+.unknown { color: #65b8ff; }
 
-        .status-value {
-            font-size: 36px;
-            font-weight: bold;
-            margin: 8px;
-        }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
 
-        .status-description {
-            color: #aaa;
-            font-size: 15px;
-        }
+.metric {
+  background: #0c141d;
+  border: 1px solid #263545;
+  padding: 18px;
+  border-radius: 10px;
+}
 
-        .attentive {
-            color: #00ff66;
-        }
+.metric-title {
+  color: #9aabba;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
 
-        .yawn {
-            color: #ffd000;
-        }
+.metric-value {
+  font-size: 21px;
+  font-weight: bold;
+}
 
-        .drowsy {
-            color: #ff3333;
-        }
+#map {
+  width: 100%;
+  height: 300px;
+  border: 0;
+  border-radius: 10px;
+}
 
-        /* Telemetry */
+.note {
+  color: #9aabba;
+  font-size: 12px;
+  line-height: 1.5;
+}
 
-        .telemetry-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-        }
+.connection {
+  color: #9aabba;
+  font-size: 13px;
+}
 
-        .metric {
-            text-align: center;
-            padding: 25px 10px;
-            background: #0b0b0b;
-            border: 1px solid #333;
-            border-radius: 10px;
-        }
-
-        .metric-title {
-            color: #aaa;
-            font-size: 15px;
-        }
-
-        .metric-value {
-            font-size: 30px;
-            font-weight: bold;
-            margin-top: 10px;
-        }
-
-        /* Dynamic health */
-
-        .health-box {
-            text-align: center;
-            padding: 25px;
-            background: #0b0b0b;
-            border-radius: 10px;
-        }
-
-        .health-value {
-            font-size: 36px;
-            font-weight: bold;
-        }
-
-        .good {
-            color: #00ff66;
-        }
-
-        .warning {
-            color: #ffd000;
-        }
-
-        .critical {
-            color: #ff3333;
-        }
-
-        /* Alert */
-
-        #alertStatus {
-            text-align: center;
-            font-size: 24px;
-            font-weight: bold;
-            padding: 15px;
-            color: white;
-            background: #075c42;
-            border-radius: 7px;
-        }
-
-        #alertStatus.active {
-            background: red;
-            animation: blink 0.7s infinite;
-        }
-
-        @keyframes blink {
-            50% {
-                opacity: 0.35;
-            }
-        }
-
-        .mode {
-            text-align: center;
-            color: #777;
-            font-size: 13px;
-            margin: 20px;
-        }
-
-        @media (max-width: 700px) {
-            .telemetry-grid {
-                grid-template-columns: 1fr;
-            }
-
-            h1 {
-                font-size: 26px;
-            }
-
-            #map {
-                height: 300px;
-            }
-        }
-    </style>
+@media(max-width:600px) {
+  .grid { grid-template-columns: 1fr; }
+  .status-value { font-size: 30px; }
+}
+</style>
 </head>
 
 <body>
 
-<h1>🚗 Vehicle Monitoring Dashboard</h1>
+<header>
+  <h1>Vehicle Safety Monitoring Dashboard</h1>
+  <p class="description">Driver and Vehicle Dynamic Monitoring</p>
+</header>
 
 <div class="container">
 
-    <!-- GPS -->
-
-    <div class="card">
-
-        <h2>GPS Location</h2>
-
-        <iframe
-            id="map"
-            src="https://maps.google.com/maps?q=18.5679,73.9143&z=15&output=embed">
-        </iframe>
-
+  <!-- OVERALL VEHICLE STATUS -->
+  <div class="card">
+    <div class="connection" id="connection">
+      Connecting to Firebase...
     </div>
 
+    <h2>Overall Vehicle Status</h2>
 
-    <!-- DRIVER STATUS -->
+    <div class="main-status">
+      <div id="overallStatus" class="status-value unknown">
+        NO LIVE DATA
+      </div>
 
-    <div class="card">
+      <div id="overallDescription" class="description">
+        Waiting for live monitoring data
+      </div>
+    </div>
+  </div>
 
-        <h2>Driver Status</h2>
+  <!-- DRIVER STATUS -->
+  <div class="card">
+    <h2>Driver Monitoring</h2>
 
-        <div class="status-box">
+    <div class="main-status">
+      <div id="driverState" class="status-value unknown">
+        NO DATA
+      </div>
 
-            <div id="driverState"
-                 class="status-value attentive">
-                ATTENTIVE
-            </div>
+      <div id="driverDescription" class="description">
+        Waiting for camera classification
+      </div>
+    </div>
+  </div>
 
-            <div id="driverDescription"
-                 class="status-description">
-                Driver condition normal
-            </div>
+  <!-- VEHICLE STATUS -->
+  <div class="card">
+    <h2>Vehicle Dynamics</h2>
 
+    <div class="grid">
+
+      <div class="metric">
+        <div class="metric-title">DYNAMIC HEALTH</div>
+        <div id="dynamicHealth" class="metric-value unknown">
+          NO DATA
         </div>
+      </div>
 
-    </div>
-
-
-    <!-- VEHICLE TELEMETRY -->
-
-    <div class="card">
-
-        <h2>Vehicle Telemetry</h2>
-
-        <div class="telemetry-grid">
-
-            <div class="metric">
-
-                <div class="metric-title">
-                    SPEED
-                </div>
-
-                <div class="metric-value">
-                    <span id="speed">—</span> km/h
-                </div>
-
-            </div>
-
-
-            <div class="metric">
-
-                <div class="metric-title">
-                    PITCH
-                </div>
-
-                <div class="metric-value">
-                    <span id="pitch">—</span>°
-                </div>
-
-            </div>
-
-
-            <div class="metric">
-
-                <div class="metric-title">
-                    ROLL
-                </div>
-
-                <div class="metric-value">
-                    <span id="roll">—</span>°
-                </div>
-
-            </div>
-
+      <div class="metric">
+        <div class="metric-title">ROLLOVER PROPENSITY</div>
+        <div id="rolloverStatus" class="metric-value unknown">
+          NO DATA
         </div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-title">SPEED</div>
+        <div id="speed" class="metric-value">— km/h</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-title">LAST UPDATE</div>
+        <div id="lastUpdate" class="metric-value">—</div>
+      </div>
 
     </div>
 
+    <p class="note">
+      Rollover propensity is a model-based estimate, not a direct
+      measurement of wheel loads or a confirmed prediction of rollover.
+    </p>
+  </div>
 
-    <!-- VEHICLE DYNAMIC HEALTH -->
+  <!-- GPS -->
+  <div class="card">
+    <h2>GPS Location</h2>
 
-    <div class="card">
-
-        <h2>Vehicle Dynamic Health</h2>
-
-        <div class="health-box">
-
-            <div id="dynamicHealth"
-                 class="health-value good">
-                GOOD
-            </div>
-
-            <div id="healthDescription"
-                 class="status-description">
-                Vehicle operating inside the defined stable region
-            </div>
-
-        </div>
-
+    <div id="mapPlaceholder" class="description">
+      Waiting for GPS coordinates...
     </div>
 
+    <iframe id="map" hidden loading="lazy"></iframe>
+  </div>
 
-    <!-- ALERT STATUS -->
-
-    <div class="card">
-
-        <h2>Alert Status</h2>
-
-        <div id="alertStatus">
-            NORMAL
-        </div>
-
-    </div>
-
-
-    <div class="mode">
-        Dashboard ready — waiting for live vehicle telemetry
-    </div>
+  <p class="note" style="text-align:center">
+    This is an experimental monitoring system and must not be used
+    as the sole basis for driving decisions.
+  </p>
 
 </div>
 
-
-<!-- Firebase -->
-
+<!-- FIREBASE -->
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 
-
 <script>
 
+// EXISTING FIREBASE CONFIGURATION
+
 const firebaseConfig = {
-
-    apiKey: "AIzaSyCftjByMGdl3HtQPyxrqRUG9sXlWjWPsCo",
-
-    authDomain: "dashcam-cfdce.firebaseapp.com",
-
-    databaseURL:
-        "https://dashcam-cfdce-default-rtdb.asia-southeast1.firebasedatabase.app",
-
-    projectId: "dashcam-cfdce",
-
-    storageBucket:
-        "dashcam-cfdce.firebasestorage.app",
-
-    messagingSenderId: "371323830439",
-
-    appId:
-        "1:371323830439:web:28ed90a4623d7201745b82",
-
-    measurementId: "G-H0DEQ15D0X"
+  apiKey: "AIzaSyCftjByMGdl3HtQPyxrqRUG9sXlWjWPsCo",
+  authDomain: "dashcam-cfdce.firebaseapp.com",
+  databaseURL: "https://dashcam-cfdce-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dashcam-cfdce",
+  storageBucket: "dashcam-cfdce.firebasestorage.app",
+  messagingSenderId: "371323830439",
+  appId: "1:371323830439:web:28ed90a4623d7201745b82",
+  measurementId: "G-H0DEQ15D0X"
 };
-
 
 firebase.initializeApp(firebaseConfig);
 
 const db = firebase.database();
 
+const el = id => document.getElementById(id);
 
-const speedEl =
-    document.getElementById("speed");
+const MAX_DATA_AGE = 10000;
 
-const pitchEl =
-    document.getElementById("pitch");
-
-const rollEl =
-    document.getElementById("roll");
-
-const driverStateEl =
-    document.getElementById("driverState");
-
-const driverDescriptionEl =
-    document.getElementById("driverDescription");
-
-const healthEl =
-    document.getElementById("dynamicHealth");
-
-const healthDescriptionEl =
-    document.getElementById("healthDescription");
-
-const alertEl =
-    document.getElementById("alertStatus");
-
-const mapEl =
-    document.getElementById("map");
-
-
-/* Driver state */
-
-function updateDriverState(state) {
-
-    const value =
-        String(state || "ATTENTIVE").toUpperCase();
-
-    driverStateEl.textContent = value;
-
-    driverStateEl.className =
-        "status-value " +
-        (
-            value === "DROWSY"
-                ? "drowsy"
-                : value === "YAWN"
-                ? "yawn"
-                : "attentive"
-        );
-
-
-    if (value === "DROWSY") {
-
-        driverDescriptionEl.textContent =
-            "Drowsiness detected — driver attention required";
-
-    }
-
-    else if (value === "YAWN") {
-
-        driverDescriptionEl.textContent =
-            "Yawning detected";
-
-    }
-
-    else {
-
-        driverDescriptionEl.textContent =
-            "Driver condition normal";
-
-    }
+function setStatus(id, value, color) {
+  el(id).textContent = value;
+  el(id).className = "status-value " + color;
 }
 
-
-/* Vehicle dynamic health */
-
-function updateDynamicHealth(status) {
-
-    const value =
-        String(status || "GOOD").toUpperCase();
-
-    healthEl.textContent = value;
-
-    healthEl.className =
-        "health-value " +
-        (
-            value === "CRITICAL"
-                ? "critical"
-                : value === "WARNING"
-                ? "warning"
-                : "good"
-        );
-
-
-    if (value === "CRITICAL") {
-
-        healthDescriptionEl.textContent =
-            "Vehicle stability condition requires attention";
-
-    }
-
-    else if (value === "WARNING") {
-
-        healthDescriptionEl.textContent =
-            "Vehicle motion is approaching the defined warning region";
-
-    }
-
-    else {
-
-        healthDescriptionEl.textContent =
-            "Vehicle operating inside the defined stable region";
-
-    }
+function setMetric(id, value, color) {
+  el(id).textContent = value;
+  el(id).className = "metric-value " + color;
 }
 
+function getTimestamp(data) {
+  let t = data.updatedAt ?? data.timestamp;
 
-/* Default display */
+  if (typeof t !== "number" || !Number.isFinite(t)) {
+    return null;
+  }
 
-updateDriverState("ATTENTIVE");
+  if (t < 1e12) t *= 1000;
 
-updateDynamicHealth("GOOD");
+  return t;
+}
 
+// DRIVER CLASSIFICATION
 
-/*
-    Firebase vehicle data
+function updateDriver(state) {
 
-    Expected final structure:
+  const value = String(state || "").toUpperCase();
 
-    vehicle
-    ├── speed
-    ├── pitch
-    ├── roll
-    ├── lat
-    ├── lng
-    ├── alert
-    ├── driverState
-    └── dynamicHealth
-*/
+  if (value === "ATTENTIVE") {
+    setStatus("driverState", "ATTENTIVE", "normal");
+    el("driverDescription").textContent =
+      "Driver attention appears normal.";
+  }
 
+  else if (value === "YAWN") {
+    setStatus("driverState", "YAWNING", "warning");
+    el("driverDescription").textContent =
+      "Yawning detected. Driver fatigue should be monitored.";
+  }
+
+  else if (value === "DROWSY") {
+    setStatus("driverState", "DROWSY", "critical");
+    el("driverDescription").textContent =
+      "Drowsiness detected. Driver attention required.";
+  }
+
+  else {
+    setStatus("driverState", "NO DATA", "unknown");
+    el("driverDescription").textContent =
+      "Driver classification unavailable.";
+  }
+
+}
+
+// MAIN FIREBASE LISTENER
 
 db.ref("vehicle").on("value", snapshot => {
 
-    const data = snapshot.val();
+  el("connection").textContent = "Firebase connected";
 
-    if (!data) {
-        return;
-    }
+  const data = snapshot.val();
 
+  if (!data) {
+    showNoData();
+    return;
+  }
 
-    if (data.speed !== undefined) {
+  const timestamp = getTimestamp(data);
 
-        speedEl.textContent =
-            data.speed;
+  const fresh = timestamp !== null &&
+    Date.now() - timestamp <= MAX_DATA_AGE &&
+    Date.now() - timestamp >= -5000;
 
-    }
+  const driver = String(data.driverState || "").toUpperCase();
+  const dynamics = String(data.dynamicHealth || "").toUpperCase();
+  const alertKnown = typeof data.alert === "boolean";
 
+  updateDriver(driver);
 
-    if (data.pitch !== undefined) {
+  if (dynamics === "GOOD") {
+    setMetric("dynamicHealth", "NORMAL", "normal");
+  }
+  else if (dynamics === "WARNING") {
+    setMetric("dynamicHealth", "WARNING", "warning");
+  }
+  else if (dynamics === "CRITICAL") {
+    setMetric("dynamicHealth", "CRITICAL", "critical");
+  }
+  else {
+    setMetric("dynamicHealth", "NO DATA", "unknown");
+  }
 
-        pitchEl.textContent =
-            Number(data.pitch).toFixed(1);
+  if (timestamp !== null) {
+    el("lastUpdate").textContent =
+      new Date(timestamp).toLocaleTimeString();
+  } else {
+    el("lastUpdate").textContent = "Timestamp missing";
+  }
 
-    }
+  // Rollover status must be supplied by the model.
+  const rollover = String(data.rolloverStatus || "").toUpperCase();
 
+  if (rollover === "LOW") {
+    setMetric("rolloverStatus", "LOW", "normal");
+  } else if (rollover === "MODERATE") {
+    setMetric("rolloverStatus", "MODERATE", "warning");
+  } else if (rollover === "HIGH") {
+    setMetric("rolloverStatus", "HIGH", "critical");
+  } else {
+    setMetric("rolloverStatus", "NO DATA", "unknown");
+  }
 
-    if (data.roll !== undefined) {
+  if (data.speed !== undefined) {
+    el("speed").textContent = data.speed + " km/h";
+  } else {
+    el("speed").textContent = "— km/h";
+  }
 
-        rollEl.textContent =
-            Number(data.roll).toFixed(1);
+  // OVERALL STATUS
+  // Missing or stale inputs must never show NORMAL.
 
-    }
+  if (!fresh) {
+    setStatus("overallStatus", "NO LIVE DATA", "unknown");
+    el("overallDescription").textContent =
+      "Live timestamp missing or data is outdated.";
+  }
 
+  else if (dynamics === "CRITICAL") {
+    setStatus("overallStatus", "HIGH RISK", "critical");
+    el("overallDescription").textContent =
+      "Critical vehicle dynamics condition detected.";
+  }
 
-    updateDriverState(
-        data.driverState || "ATTENTIVE"
-    );
+  else if (
+    driver === "DROWSY" ||
+    driver === "YAWN" ||
+    dynamics === "WARNING" ||
+    dynamics === "WARNING" ||
+    data.alert === true ||
+    rollover === "HIGH"
+  ) {
+    setStatus("overallStatus", "WARNING", "warning");
+    el("overallDescription").textContent =
+      "A monitored driver or vehicle condition requires attention.";
+  }
 
+  else if (
+    driver === "ATTENTIVE" &&
+    dynamics === "GOOD" &&
+    alertKnown &&
+    data.alert === false
+  ) {
+    setStatus("overallStatus", "NORMAL", "normal");
+    el("overallDescription").textContent =
+      "No monitored abnormality currently reported.";
+  }
 
-    updateDynamicHealth(
-        data.dynamicHealth || "GOOD"
-    );
+  else {
+    setStatus("overallStatus", "DATA INCOMPLETE", "unknown");
+    el("overallDescription").textContent =
+      "Required monitoring information is missing.";
+  }
 
+  // GPS
 
-    if (data.alert) {
+  const lat = Number(data.lat);
+  const lng = Number(data.lng);
 
-        alertEl.textContent =
-            "⚠ ALERT!";
+  if (
+    data.lat !== undefined &&
+    data.lng !== undefined &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= -90 && lat <= 90 &&
+    lng >= -180 && lng <= 180
+  ) {
+    el("map").src =
+      `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`;
 
-        alertEl.classList.add("active");
+    el("map").hidden = false;
+    el("mapPlaceholder").hidden = true;
+  }
 
-    }
+  else {
+    el("map").hidden = true;
+    el("mapPlaceholder").hidden = false;
+  }
 
-    else {
+}, error => {
 
-        alertEl.textContent =
-            "NORMAL";
+  el("connection").textContent =
+    "Firebase error: " + error.message;
 
-        alertEl.classList.remove("active");
-
-    }
-
-
-    if (
-        data.lat !== undefined &&
-        data.lng !== undefined
-    ) {
-
-        mapEl.src =
-            `https://maps.google.com/maps?q=${data.lat},${data.lng}&z=16&output=embed`;
-
-    }
+  showNoData();
 
 });
+
+function showNoData() {
+
+  setStatus("overallStatus", "NO LIVE DATA", "unknown");
+  setStatus("driverState", "NO DATA", "unknown");
+
+  setMetric("dynamicHealth", "NO DATA", "unknown");
+  setMetric("rolloverStatus", "NO DATA", "unknown");
+
+  el("driverDescription").textContent =
+    "Waiting for driver classification.";
+
+  el("overallDescription").textContent =
+    "Waiting for live vehicle data.";
+
+}
+
+// Recheck data freshness every two seconds.
+let lastData = null;
+
+db.ref("vehicle").on("value", snapshot => {
+  lastData = snapshot.val();
+});
+
+setInterval(() => {
+  if (lastData) {
+    const timestamp = getTimestamp(lastData);
+
+    if (timestamp === null ||
+        Date.now() - timestamp > MAX_DATA_AGE) {
+      setStatus("overallStatus", "NO LIVE DATA", "unknown");
+      el("overallDescription").textContent =
+        "Vehicle data is outdated.";
+    }
+  }
+}, 2000);
 
 </script>
 
